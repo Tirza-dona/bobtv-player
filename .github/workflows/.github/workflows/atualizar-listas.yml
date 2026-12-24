@@ -1,0 +1,21 @@
+name: Atualizar lista central
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Rodar a central
+        run: python3 central-listas/atualizar.py
+      - name: Publicar lista atualizada
+        run: |
+          git config user.name "bob-tv-central"
+          git config user.email "central@bobtv.local"
+          git add central-listas/lista.m3u
+          if git diff --staged --quiet; then echo "sem mudanca"; else git commit -m "lista central atualizada" && git push; fi
