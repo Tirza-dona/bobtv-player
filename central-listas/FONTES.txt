@@ -1,0 +1,5 @@
+# FONTES DA CENTRAL — coloca aqui, um por linha, os links M3U que VOCE tem direito de usar.
+# O robozinho do GitHub baixa todos a cada 6h, junta, tira repetido e publica em lista.m3u (mesma pasta).
+# Troque os exemplos abaixo pelos seus links de verdade (descomenta e cola):
+# https://seu-link1/lista.m3u
+# https://seu-link2/lista.m3u

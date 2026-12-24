@@ -1,0 +1,66 @@
+PLAYER IPTV PRO — projeto gerado na OFICINA do SEVERINO (base BOB-TV/XCIPTV)
+App: BOB-TV  Pacote: com.tirzadona.bobtv
+
+O QUE JÁ VEM MELHORADO (1.2-pro — marca nova do anjo):
+0) ANJO NOVO: icone quadrado do anjo, banner de TV paisagem tela-cheia (sem barra cinza),   abertura em video com o anjo batendo as asas SEM frasezinha embaixo, e imagem do anjo   enquanto o video carrega. Trocar a arte um dia = trocar os 3 arquivos em res/.
+1) Login Xtream (servidor/usuario/senha) OU varios links M3U seus (um por linha):
+   baixa todas, junta, tira duplicado e separa por grupo da lista.
+2) Favoritos: segurar OK (toque longo) num item guarda em ★ Favoritos.
+3) Continuar assistindo: o player guarda o ultimo video e onde parou;
+   a grade ganha ▶ Continuar assistindo (toque longo ali limpa).
+4) Player: tela acesa no video + reconexao automatica 2x se o stream cair.
+5) EPG ao vivo: ao abrir canal Xtream, aviso AGORA / A SEGUIR no comeco do video.
+
+COMO COMPILAR (sem Android Studio):
+  cria um repo novo no github.com, sobe todo este zip mantendo as pastas,
+  aba Actions > Build APK > Run workflow (ou push). Verde = APK em Artifacts.
+  Se der vermelho, copia a 1a mensagem de erro pra conversa com o SEVERINO.
+
+CONTEUDO: o app NAO embute lista de terceiros. O volume de canais/filmes/series
+e o da SUA assinatura Xtream e/ou das SUAS listas M3U. Use so servicos/listas
+que voce tem direito de usar. Lista embutida expira e e bloqueada — por isso
+o app importa as suas links na hora do login e guarda so no aparelho do usuario.
+
+ASSINATURA RELEASE (o APK de cliente, que atualiza por cima):
+  1) Cria tua chave UMA vez (guarda o arquivo + senhas num lugar seguro!):
+     keytool -genkeypair -v -keystore bobtv.keystore -alias bobtv -keyalg RSA -keysize 2048 -validity 10000
+     (ou no Android Studio: Build > Generate Signed App Bundle/APK).
+  2) No GitHub: repo > Settings > Secrets and variables > Actions > New repository secret, 4 segredos:
+     BOB_KEYSTORE      = chave em base64 (roda: base64 -w0 bobtv.keystore e cola o resultado)
+     BOB_STORE_PASSWORD= senha da chave (store password)
+     BOB_KEY_ALIAS     = bobtv (o alias que voce criou)
+     BOB_KEY_PASSWORD  = senha da chave (key password; pode ser a mesma)
+  3) Actions > Build APK > Run workflow. Com os segredos, sai tambem o artifact bobtv-release-apk.
+  ATENCAO: perdeu a chave/senha, ninguem consegue atualizar por cima — cliente teria que desinstalar.
+  Consulta sem chave = sem segredos: o workflow so gera o debug de teste.
+
+CONTROLE DE CLIENTES (libera/pausa cada cliente de longe, sem recompilar):
+  O app le um clientes.json SEU na abertura/login (arquivo License.kt, constante LICENSE_URL).
+  Vazio = desligado. Formato (vem o clientes.json.example no zip):
+    { "clients": { "http://seu-servidor:8080|cliente1": {"active": true, "expires": "2026-12-31"} } }
+  A chave e servidor|usuario em minusculo, do jeito que o cliente digita no login  (servidor sem barra no fim). No modo M3U, a chave e o primeiro link M3U completo.
+  Passo a passo:
+  1) Cria o clientes.json com um cliente por linha (active true/false + expires AAAA-MM-DD).
+  2) Hospeda gratis: arquivo no teu repo GitHub (URL raw, ex: https://raw.githubusercontent.com/TEU-USUARIO/TEU-REPO/main/clientes.json)
+     ou publica pela OFICINA do SEVERINO (cartao 3, nome clientes) e usa o link editavel.
+  3) Cola a URL no campo de controle da OFICINA antes de gerar o zip (vai embutida no License.kt),
+     ou edita a constante LICENSE_URL no License.kt na mao e commita.
+  4) Pagou = active:true (ou renova o expires). Atrasou = active:false ou expires vencida:
+     no proximo abrir, o app mostra o anjo + mensagem e nao abre a grade. So voltar active:true libera de novo.
+  Honesto: sem internet o app libera (pagante offline nao fica trancado); o JSON e publico pra quem tiver a URL
+  (nao poe senha nele); e o login Xtream do provedor continua mandando no acesso ao conteudo — isto aqui e a tua trava de mensalidade.
+
+CENTRAL DE LISTAS (o robozinho que atualiza sozinho):
+  O zip ja traz central-listas/ + workflow atualizar-listas.yml:
+  1) Em central-listas/FONTES.txt, coloca UM link por linha dos M3U que VOCE tem direito de usar.
+  2) Commite. A cada 6h o GitHub roda atualizar.py: baixa as fontes, junta, tira duplicado e grava lista.m3u.
+  3) O link publico da lista pronta e: https://raw.githubusercontent.com/TEU-USUARIO/TEU-REPO/main/central-listas/lista.m3u
+     — esse e o link que o cliente cola no login M3U do app (ou voce cola nos teus pacotes).
+  Nada de lista de terceiros embutida no APK: fonte ruim apodrece e derruba o catalogo de todo mundo.
+
+PLANO EM FASES (sem pular degrau):
+  FASE 0 (agora): compila o debug no GitHub, instala na tua TV/celular, testa login Xtream e M3U.
+  FASE 1: chave release + segredos no GitHub -> APK assinado pro cliente.
+  FASE 2: clientes.json no ar + URL embutida -> mensalidade/pausa de longe.
+  FASE 3: FONTES.txt preenchido + robo da central rodando -> lista sempre fresca no link unico.
+  Depois, se animar: guia EPG em grade, perfis multiplos, PIN parental.
